@@ -856,6 +856,33 @@ try {
   await http("Next rejects invalid monetary data before write",`${appURL}/api/business/gastos`,{
     method:"POST",headers:{Origin:appURL,Cookie:cookie},body:{supplier_name:"Local",description:"Invalid fixture",category:"Local",amount:"NaN",incurred_on:"2026-10-08",status:"recorded"},
   },400);
+  const hourHeaders = { Origin: appURL, Cookie: cookie };
+  const hourDraft = {
+    project_id: localProject.id,
+    work_item_id: null,
+    activity_date: "2026-11-18",
+    consultant_name: "Profesional de prueba",
+    description: "Descripción inicial",
+    hours: "1.25",
+  };
+  const createdHours = await http("Next creates a local hours draft", `${appURL}/api/seguimiento/horas`, {
+    method: "POST", headers: hourHeaders, body: hourDraft,
+  }, 201);
+  const hourId = createdHours.data.id;
+  check(validId(hourId), "Draft entry has a valid ID");
+  const hourURL = `${appURL}/api/seguimiento/horas?id=${hourId}`;
+  const editedHours = { ...hourDraft, work_item_id: work.id, description: "Descripción corregida", hours: "2.50" };
+  await http("Next saves changes without trying to update the draft's project", hourURL, {
+    method: "PATCH", headers: hourHeaders, body: { action: "edit", ...editedHours },
+  });
+  const [savedHours] = (await http("Read saved changes through the authorized Data API",
+    `${restURL}/project_time_entries?id=eq.${hourId}&select=project_id,work_item_id,description,hours,status`, {
+      token: users.manager.token,
+    })).data;
+  check(savedHours?.project_id === localProject.id && savedHours.work_item_id === work.id &&
+    savedHours.description === editedHours.description && Number(savedHours.hours) === 2.5 &&
+    savedHours.status === "draft", "Updated hours and activity persisted on the same draft and project");
+
   const sessionCookie = viewerLogin.response.headers
     .getSetCookie()
     .find((item) => item.startsWith("sb-"))
