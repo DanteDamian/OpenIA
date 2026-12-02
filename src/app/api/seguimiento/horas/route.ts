@@ -50,10 +50,12 @@ export async function PATCH(request:Request){
  if(row.action!=="edit"||old.status!=="draft")return json({error:"Solo se pueden editar borradores."},409);
  const payload=Object.fromEntries(Object.entries(row).filter(([key])=>key!=="action"));
  const input=hourInput(payload);
- if(!input||input.project_id!==old.project_id)return json({error:"Datos o proyecto inválidos."},400);
- if(!await checkProject(a,old.project_id)||!await checkActivity(a,old.project_id,input.work_item_id))
+ if(!input)return json({error:"Datos o proyecto inválidos."},400);
+ const {project_id:projectId,...changes}=input;
+ if(projectId!==old.project_id)return json({error:"Datos o proyecto inválidos."},400);
+ if(!await checkProject(a,projectId)||!await checkActivity(a,projectId,changes.work_item_id))
   return json({error:"Proyecto cerrado o actividad inválida."},400);
- const {data,error}=await a.supabase.from("project_time_entries").update({...input,updated_at:new Date().toISOString()})
+ const {data,error}=await a.supabase.from("project_time_entries").update({...changes,updated_at:new Date().toISOString()})
   .eq("organization_id",a.organizationId).eq("id",id).eq("status","draft").is("act_id",null).select("id").maybeSingle();
  return error||!data?json({error:"No se pudo editar."},400):json({id:data.id});
 }
