@@ -20,19 +20,19 @@ export default async function BillingPage() {
   </section>;
 
   if (!billingConfig()) {
-    try {
-      const templates = rows(await alegra("number-templates?documentType=invoice&limit=30"));
-      return <section className="space-y-4">
-        {title}
-        <p>Vincula en Vercel el ID de la numeración electrónica autorizada para AIGENTERRA.</p>
-        <ul className="card space-y-2 p-5">{templates.flatMap(template => {
-          const id = alegraId(template.id);
-          return id ? [<li key={id}>{String(template.name ?? template.prefix ?? "Numeración")} · ID <code>{id}</code></li>] : [];
-        })}</ul>
-      </section>;
-    } catch {
-      return <section className="space-y-4">{title}<p role="alert">Alegra no respondió a la consulta de numeraciones. Verifica las credenciales y el acceso a la API.</p></section>;
-    }
+    const templates = await alegra("number-templates?documentType=invoice&limit=30").then(rows).catch(() => null);
+    return <section className="space-y-4">
+      {title}
+      {!templates
+        ? <p role="alert">Alegra no respondió a la consulta de numeraciones. Verifica las credenciales y el acceso a la API.</p>
+        : <>
+          <p>Vincula en Vercel el ID de la numeración electrónica autorizada para AIGENTERRA.</p>
+          <ul className="card space-y-2 p-5">{templates.flatMap(template => {
+            const id = alegraId(template.id);
+            return id ? [<li key={id}>{String(template.name ?? template.prefix ?? "Numeración")} · ID <code>{id}</code></li>] : [];
+          })}</ul>
+        </>}
+    </section>;
   }
 
   const org = access.organizationId;
