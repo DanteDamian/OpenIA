@@ -9,6 +9,7 @@ export const modules = [
   {slug:"cotizaciones",name:"Cotizaciones",icon:"◇",description:"Propuestas, importes y aprobación comercial."},
   {slug:"contratos",name:"Contratos",icon:"▤",description:"Acuerdos, fechas y valores contractuales."},
   {slug:"gastos",name:"Gastos",icon:"↗",description:"Egresos reales vinculados a proyectos."},
+  {slug:"facturacion",name:"Facturación",icon:"▤",description:"Borradores y facturas electrónicas mediante Alegra."},
   {slug:"tesoreria",name:"Tesorería",icon:"▥",description:"Ingresos y salidas efectivos, sin emisión de facturas."},
   {slug:"inteligencia-artificial",name:"Inteligencia Artificial",icon:"✧",description:"Consultas autorizadas, análisis y alertas operativas."},
 ] as const;

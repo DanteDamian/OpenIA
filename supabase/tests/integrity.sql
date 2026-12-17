@@ -9,7 +9,7 @@ declare
   ok boolean;
 begin
   select count(*) into count_tables from pg_tables where schemaname = 'public';
-  if count_tables <> 25 then raise exception 'Expected 25 application tables, got %', count_tables; end if;
+  if count_tables <> 26 then raise exception 'Expected 26 application tables, got %', count_tables; end if;
   if (select count(*) from auth.users) <> 0 then raise exception 'Auth users must remain empty'; end if;
   if (select count(*) from public.roles) <> 4 then raise exception 'Role catalog missing'; end if;
 
