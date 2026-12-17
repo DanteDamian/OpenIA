@@ -42,7 +42,8 @@ describe("Navegación administrativa", () => {
     const section = screen.getByRole("region", {
       name: "Módulos administrativos",
     });
-    expect(within(section).getAllByRole("link")).toHaveLength(12);
+    expect(within(section).getAllByRole("link")).toHaveLength(13);
+    expect(within(section).getByRole("link", {name: /Facturación/})).toHaveAttribute("href", "/facturacion");
     expect(screen.getByText("No hay alertas detectadas en los registros disponibles.")).toBeInTheDocument();
   });
 });
